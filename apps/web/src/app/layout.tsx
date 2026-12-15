@@ -8,7 +8,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es">
+    // suppressHydrationWarning: extensiones del navegador agregan atributos a <html>.
+    <html lang="es" suppressHydrationWarning>
       <body>{children}</body>
     </html>
   );
