@@ -1,0 +1,99 @@
+:root {
+  --fondo: #f6f8f4;
+  --texto: #1d2a1f;
+  --suave: #5b6b5e;
+  --verde: #2f6b3a;
+  --borde: #d6ded4;
+  --error: #a3322a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+.suave {
+  color: var(--suave);
+  margin: 0;
+}
+
+.error {
+  color: var(--error);
+}
+
+.centro {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 2rem;
+  text-align: center;
+}
+
+.pagina {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem;
+}
+
+.cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.vacio {
+  border: 1px dashed var(--borde);
+  border-radius: 12px;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+}
+
+.vacio p {
+  margin: 0.25rem 0;
+}
+
+.boton {
+  background: var(--verde);
+  color: #fff;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.boton:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.enlace {
+  background: none;
+  border: 0;
+  color: var(--verde);
+  font-size: 0.95rem;
+  cursor: pointer;
+  padding: 0;
+}
