@@ -12,6 +12,13 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { colores } from "@/lib/colores";
 import { useSesion } from "@/lib/sesion";
 
+/** En desarrollo agrega el mensaje real de Supabase, para diagnosticar. */
+function conDetalle(mensaje: string, e: unknown) {
+  if (!__DEV__) return mensaje;
+  const { status, message } = e as { status?: number; message?: string };
+  return `${mensaje} (${status ?? "sin estado"}: ${message ?? String(e)})`;
+}
+
 export default function Login() {
   const { pedirCodigo, verificarCodigo } = useSesion();
   const [correo, setCorreo] = useState("");
@@ -30,9 +37,12 @@ export default function Login() {
       console.warn("Error al pedir el código", e);
       const status = (e as { status?: number }).status;
       setError(
-        status === 429
-          ? "Se pidieron demasiados códigos. Espera unos minutos e intenta de nuevo."
-          : "No se pudo enviar el código. Revisa el correo y tu conexión.",
+        conDetalle(
+          status === 429
+            ? "Se pidieron demasiados códigos. Espera unos minutos e intenta de nuevo."
+            : "No se pudo enviar el código. Revisa el correo y tu conexión.",
+          e,
+        ),
       );
     } finally {
       setCargando(false);
@@ -46,7 +56,7 @@ export default function Login() {
       await verificarCodigo(correo, codigo);
     } catch (e) {
       console.warn("Error al verificar el código", e);
-      setError("El código no es válido o ya venció.");
+      setError(conDetalle("El código no es válido o ya venció.", e));
       setCargando(false);
     }
   }

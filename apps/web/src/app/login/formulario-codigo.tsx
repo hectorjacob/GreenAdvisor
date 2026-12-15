@@ -4,6 +4,13 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { crearClienteNavegador } from "@/lib/supabase/client";
 
+/** En desarrollo agrega el mensaje real de Supabase, para diagnosticar. */
+function conDetalle(mensaje: string, error: { message: string; status?: number }) {
+  console.error("Supabase Auth:", error);
+  if (process.env.NODE_ENV !== "development") return mensaje;
+  return `${mensaje} (${error.status ?? "sin estado"}: ${error.message})`;
+}
+
 export function FormularioCodigo() {
   const router = useRouter();
   const [correo, setCorreo] = useState("");
@@ -20,9 +27,12 @@ export function FormularioCodigo() {
     setCargando(false);
     if (error) {
       setError(
-        error.status === 429
-          ? "Se pidieron demasiados códigos. Espera unos minutos e intenta de nuevo."
-          : "No se pudo enviar el código. Revisa el correo e intenta de nuevo.",
+        conDetalle(
+          error.status === 429
+            ? "Se pidieron demasiados códigos. Espera unos minutos e intenta de nuevo."
+            : "No se pudo enviar el código. Revisa el correo e intenta de nuevo.",
+          error,
+        ),
       );
       return;
     }
@@ -40,7 +50,7 @@ export function FormularioCodigo() {
     });
     if (error) {
       setCargando(false);
-      setError("El código no es válido o ya venció.");
+      setError(conDetalle("El código no es válido o ya venció.", error));
       return;
     }
     router.replace("/");
