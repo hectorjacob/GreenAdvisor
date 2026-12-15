@@ -32,7 +32,6 @@ function Navegacion() {
       <Stack.Protected guard={!sesion}>
         <Stack.Screen name="login" />
       </Stack.Protected>
-      <Stack.Screen name="auth/callback" />
     </Stack>
   );
 }

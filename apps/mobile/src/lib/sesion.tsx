@@ -1,15 +1,14 @@
 import type { Session } from "@supabase/supabase-js";
-import * as Linking from "expo-linking";
-import * as WebBrowser from "expo-web-browser";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { supabase } from "./supabase";
-
-WebBrowser.maybeCompleteAuthSession();
 
 type Sesion = {
   sesion: Session | null;
   cargando: boolean;
-  entrarConGoogle: () => Promise<void>;
+  /** Envía un código de 6 dígitos al correo. Crea la cuenta si no existe. */
+  pedirCodigo: (correo: string) => Promise<void>;
+  /** Canjea el código por la sesión. */
+  verificarCodigo: (correo: string, codigo: string) => Promise<void>;
   salir: () => Promise<void>;
 };
 
@@ -28,29 +27,18 @@ export function SesionProvider({ children }: { children: ReactNode }) {
     return () => data.subscription.unsubscribe();
   }, []);
 
-  async function entrarConGoogle() {
-    // greenadvisor://auth/callback en la versión de desarrollo y en la app instalada.
-    const redirectTo = Linking.createURL("auth/callback");
+  async function pedirCodigo(correo: string) {
+    const { error } = await supabase.auth.signInWithOtp({ email: correo.trim() });
+    if (error) throw error;
+  }
 
-    // Sin "scopes" extra: Supabase pide a Google solo perfil básico y correo.
-    const { data, error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo, skipBrowserRedirect: true },
+  async function verificarCodigo(correo: string, codigo: string) {
+    const { error } = await supabase.auth.verifyOtp({
+      email: correo.trim(),
+      token: codigo.trim(),
+      type: "email",
     });
-    if (error || !data.url) throw error ?? new Error("Supabase no devolvió la URL de Google");
-
-    const resultado = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
-    if (resultado.type !== "success") return; // el usuario cerró el navegador
-
-    const { queryParams } = Linking.parse(resultado.url);
-    const codigo = typeof queryParams?.code === "string" ? queryParams.code : null;
-    if (!codigo) {
-      const detalle = queryParams?.error_description ?? queryParams?.error;
-      throw new Error(`Google no devolvió un código${detalle ? `: ${detalle}` : ""}`);
-    }
-
-    const { error: errorCanje } = await supabase.auth.exchangeCodeForSession(codigo);
-    if (errorCanje) throw errorCanje;
+    if (error) throw error;
   }
 
   async function salir() {
@@ -58,7 +46,7 @@ export function SesionProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <SesionContext.Provider value={{ sesion, cargando, entrarConGoogle, salir }}>
+    <SesionContext.Provider value={{ sesion, cargando, pedirCodigo, verificarCodigo, salir }}>
       {children}
     </SesionContext.Provider>
   );

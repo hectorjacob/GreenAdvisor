@@ -51,6 +51,7 @@ Cada etapa termina en algo que Héctor puede usar en su propio jardín. Las etap
 ### Etapa 1: Base y autenticación
 
 - **Entregables:** repositorio con la app de celular, la web, una carpeta de tipos compartidos y las migraciones de Supabase (**sugerencia**: un solo repositorio para todo); proyecto Supabase con perfiles y jardines; inicio de sesión con la cuenta de Google en el celular y en la web; pantalla "Mi jardín" vacía; versión de desarrollo instalada en el celular de Héctor; revisión automática de tipos en cada cambio.
+- **Cambio del 15 de diciembre de 2026:** Héctor decidió partir con inicio de sesión por código de 6 dígitos enviado al correo (Supabase Auth, sin contraseña), para no depender de Google Cloud. Google queda como opción para más adelante; los pasos de abajo siguen valiendo si se activa. Solo se soporta Android por ahora.
 - **Inicio de sesión con Google:** Supabase Auth hace el inicio de sesión con Google (OAuth) y pide solo los permisos mínimos: perfil básico y correo. La contraseña y su recuperación las maneja Google, así que la app no guarda contraseñas.
 - **Qué hay que configurar:**
   1. Un proyecto en Google Cloud con la pantalla de consentimiento (nombre de la app, permisos de perfil y correo).
@@ -59,8 +60,8 @@ Cada etapa termina en algo que Héctor puede usar en su propio jardín. Las etap
   4. En Expo, una versión de desarrollo (no la app de pruebas rápida), porque el inicio de sesión necesita volver a la app desde el navegador o usar el módulo nativo de Google.
 - **A tener en cuenta:** mientras la app esté en modo de prueba en Google, cada amigo debe agregarse como usuario de prueba en la consola. Si algún día se publica en la App Store, Apple pide ofrecer también una opción equivalente, como Iniciar sesión con Apple.
 - **Listo cuando:**
-  - [ ] Héctor inicia sesión con su cuenta de Google en el celular y en la web, y ve su jardín vacío.
-  - [ ] La pantalla de Google solo pide perfil y correo.
+  - [ ] Héctor inicia sesión con el código del correo en el celular y en la web, y ve su jardín vacío.
+  - [ ] El correo trae el código de 6 dígitos (no un enlace).
   - [ ] Un segundo usuario de prueba no puede ver el jardín de Héctor (reglas de acceso probadas).
 
 ### Etapa 2: Registro de plantas y fotos en el celular
@@ -137,7 +138,7 @@ El riesgo mayor es la precisión del diagnóstico: la app va a dar una buena ori
 
 ## Decisiones técnicas abiertas
 
-Las dos decisiones que bloqueaban el inicio ya están tomadas: el stack propuesto quedó confirmado y el inicio de sesión será con la cuenta de Google. Las demás pueden esperar a su etapa.
+Las decisiones que bloqueaban el inicio ya están tomadas: el stack propuesto quedó confirmado, la primera versión es solo para Android y el inicio de sesión es con un código enviado al correo (antes se había elegido Google). Las demás pueden esperar a su etapa.
 
 | Decisión | Opciones | Decidir antes de |
 | --- | --- | --- |

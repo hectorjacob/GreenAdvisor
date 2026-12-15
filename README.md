@@ -6,7 +6,9 @@ Ver `docs/especificacion-funcional.md` y `docs/plan-de-implementacion.md`.
 
 ## Configuración inicial (una sola vez)
 
-Se recomienda trabajar contra un proyecto Supabase en la nube desde el principio: el celular necesita llegar a Supabase, y Google necesita una dirección de retorno pública. Supabase local (con Docker) queda para correr las pruebas de la base.
+Se recomienda trabajar contra un proyecto Supabase en la nube desde el principio, porque el celular necesita llegar a Supabase. Supabase local (con Docker) queda para correr las pruebas de la base.
+
+Todos los comandos se corren en una terminal (PowerShell en Windows, Terminal en Mac, o la terminal de VS Code) dentro de la carpeta del repositorio.
 
 ### 1. Programas en tu PC
 
@@ -21,8 +23,8 @@ npm install
 
 ### 2. Proyecto Supabase
 
-1. Crear un proyecto en [supabase.com](https://supabase.com) (plan gratuito).
-2. Aplicar las migraciones desde la carpeta del repositorio:
+1. Crear un proyecto en [supabase.com](https://supabase.com) (plan gratuito). Guardar la contraseña de la base de datos.
+2. Aplicar las migraciones. `TU_PROJECT_REF` es el código que aparece en la dirección del proyecto en el panel (`supabase.com/dashboard/project/TU_PROJECT_REF`):
 
    ```bash
    npx supabase login
@@ -30,21 +32,9 @@ npm install
    npx supabase db push
    ```
 
-3. En **Authentication > URL Configuration**:
-   - Site URL: `http://localhost:3000`
-   - Redirect URLs: `http://localhost:3000/auth/callback` y `greenadvisor://**`
+3. **Correo con código.** Se entra con un código de 6 dígitos que llega por correo, sin contraseña. En **Authentication > Emails**, en las plantillas **Confirm signup** y **Magic link**, reemplazar el contenido por el de `supabase/templates/codigo.html` y poner como asunto "Tu código para GreenAdvisor". Sin este paso el correo trae un enlace en vez del código.
 
-### 3. Inicio de sesión con Google
-
-1. En [Google Cloud Console](https://console.cloud.google.com), crear un proyecto.
-2. **Pantalla de consentimiento OAuth** (Google Auth Platform): tipo *Externo*, nombre "GreenAdvisor", permisos solo `openid`, `.../auth/userinfo.email` y `.../auth/userinfo.profile`. Mientras esté en modo de prueba, agregar tu correo y el de cada amigo como **usuarios de prueba**.
-3. **Credenciales > Crear ID de cliente OAuth > Aplicación web**, con este URI de redireccionamiento autorizado:
-   `https://TU_PROJECT_REF.supabase.co/auth/v1/callback`
-4. En Supabase, **Authentication > Sign In / Providers > Google**: activar y pegar el ID de cliente y el secreto.
-
-La app de Android usa el mismo flujo por navegador, así que no hace falta una credencial OAuth de tipo Android.
-
-### 4. Variables de entorno
+### 3. Variables de entorno
 
 Con la URL y la *publishable key* de **Project Settings > API** (son públicas; no usar la `service_role` ni la secreta):
 
@@ -59,44 +49,26 @@ cp apps/mobile/.env.example apps/mobile/.env
 npm run dev:web
 ```
 
-Abrir http://localhost:3000 e iniciar sesión con Google.
+Abrir http://localhost:3000, escribir tu correo y luego el código que llega.
 
 ## Correr la app en el celular Android
 
-La app de pruebas rápida de Expo (Expo Go) no sirve para el inicio de sesión con Google: se instala una **versión de desarrollo** propia, una sola vez (y de nuevo solo si se agregan módulos nativos).
-
-### Opción A: compilar en la nube con EAS (no requiere Android Studio)
-
-1. Crear una cuenta gratuita en [expo.dev](https://expo.dev).
-2. Desde `apps/mobile`:
-
-   ```bash
-   npx eas-cli@latest login
-   npx eas-cli@latest init
-   npx eas-cli@latest build --profile development --platform android
-   ```
-
-   `init` agrega el `projectId` a `app.json` (hay que subir ese cambio). La compilación tarda unos minutos y termina con un enlace y un código QR.
-3. Abrir el enlace en el celular, descargar el APK e instalarlo (Android pedirá permitir instalar apps de esa fuente).
-
-### Opción B: compilar en tu PC con el celular por cable
-
-Requiere Android Studio y la depuración USB activada en el celular:
-
-```bash
-npm run android --workspace @greenadvisor/mobile
-```
-
-### Uso diario
-
-1. Con el PC y el celular en la misma red wifi, desde la raíz:
+1. Instalar **Expo Go** desde Google Play.
+2. Con el PC y el celular en la misma red wifi, desde la raíz del repositorio:
 
    ```bash
    npm run dev:mobile
    ```
 
-2. Abrir **GreenAdvisor** en el celular: aparece tu PC en la lista de servidores (o escanear el QR de la terminal). Los cambios de código se recargan solos.
-3. Si la red no deja conectarse (wifi de oficina, VPN), usar `npx expo start --tunnel` dentro de `apps/mobile`.
+3. En Expo Go, escanear el código QR que aparece en la terminal. Los cambios de código se recargan solos.
+
+Si la red no deja conectarse (wifi de oficina, VPN, firewall de Windows), usar `npx expo start --tunnel` dentro de `apps/mobile`.
+
+Más adelante, cuando la app use notificaciones (etapa 6), se pasará a una versión de desarrollo propia compilada con EAS; `apps/mobile/eas.json` ya tiene el perfil `development`.
+
+## Límites del correo de Supabase
+
+El servidor de correo incluido en Supabase es para pruebas: envía pocos correos por hora y **solo a los correos de los miembros de tu organización en Supabase**. Alcanza para que pruebes tú. Antes de invitar amigos hay que configurar un servidor de correo propio (SMTP, por ejemplo Resend o Brevo, que tienen plan gratuito) en **Project Settings > Authentication > SMTP Settings**.
 
 ## Pruebas
 
@@ -109,4 +81,4 @@ npm run db:start
 npm run db:test
 ```
 
-Para `db:start` hay que copiar `supabase/.env.example` a `supabase/.env` (sirven valores de relleno si no se va a iniciar sesión en local). GitHub Actions corre ambas revisiones en cada cambio.
+GitHub Actions corre ambas revisiones en cada cambio.

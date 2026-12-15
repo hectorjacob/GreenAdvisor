@@ -21,10 +21,6 @@ jobs:
   base-de-datos:
     name: Migraciones y reglas de acceso
     runs-on: ubuntu-latest
-    env:
-      # Valores de relleno: las pruebas no llaman a Google.
-      SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID: ci
-      SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET: ci
     steps:
       - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1

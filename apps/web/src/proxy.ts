@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseKey, supabaseUrl } from "@/lib/supabase/env";
 
-const RUTAS_PUBLICAS = ["/login", "/auth/callback"];
+const RUTAS_PUBLICAS = ["/login"];
 
 /** Renueva la sesión de Supabase y manda a /login a quien no la tenga. */
 export async function proxy(request: NextRequest) {
