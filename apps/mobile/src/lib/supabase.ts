@@ -12,7 +12,8 @@ if (!url || !key) {
   );
 }
 
-export const supabase = createClient<Database>(url, key, {
+// Solo el origen (https://xxxx.supabase.co): una ruta extra, como /rest/v1, da 404.
+export const supabase = createClient<Database>(new URL(url).origin, key, {
   auth: {
     storage: AsyncStorage,
     autoRefreshToken: true,
