@@ -29,7 +29,7 @@ npm install
    ```bash
    npx supabase login
    npx supabase link --project-ref TU_PROJECT_REF
-   npx supabase db push
+   npx supabase db push --remote
    ```
 
 3. **Correo con código.** Se entra con un código de 6 dígitos que llega por correo, sin contraseña. En **Authentication > Emails**, en las plantillas **Confirm signup** y **Magic link**, reemplazar el contenido por el de `supabase/templates/codigo.html` y poner como asunto "Tu código para GreenAdvisor". Sin este paso el correo trae un enlace en vez del código.

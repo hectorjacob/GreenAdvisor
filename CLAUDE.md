@@ -36,5 +36,5 @@ Por ahora solo se soporta **Android**.
 - **La clave de la API de diagnóstico (NVIDIA NIM, Claude) solo vive en el servidor** (secretos de Supabase o `supabase/functions/.env`), nunca en la app, en variables `EXPO_PUBLIC_*`/`NEXT_PUBLIC_*` ni en git.
 - **Toda tabla con RLS activado** y políticas por fila; cada tabla nueva lleva pruebas con dos usuarios en `supabase/tests/`.
 - **Registro solo desde el celular**: la web no tiene altas ni subidas.
-- Todo cambio a la base va como migración en `supabase/migrations/`, nunca a mano en el panel. Después, `npm run db:types`.
+- Todo cambio a la base va como migración en `supabase/migrations/`, nunca a mano en el panel. Al proyecto en la nube se aplican con `npx supabase db push --remote` (sin `--remote` apunta a la base local). Después, `npm run db:types`.
 - Nombres de tablas, columnas y textos de la interfaz en español; sin ñ ni tildes en identificadores (`dueno_id`).
